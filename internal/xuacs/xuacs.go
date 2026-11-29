@@ -589,7 +589,10 @@ func (h *Handler) accountInfo(ctx context.Context, body []byte) ([]byte, error) 
 // account in the core. A console or profile owned by another account is refused.
 // The console is the gateway session's ("<digits>@xbox.com" in AccountHeader);
 // [guess] without that header the 12 low decimal digits of the machine id are
-// used. 0x649 (TFA receipt / RPS token variant, variable length) is refused.
+// used. 0x649 (TFA receipt / RPS token variant, variable length) is never sent
+// by stock 17559 Guide.AccountRecovery.xex against OpenPak (TFACheckIfNeedAuthUp
+// returns false,false and OpenPak never emits Microsoft TFA-OTC error flows) and
+// stays fail-closed with 501.
 func (h *Handler) recover(ctx context.Context, body []byte, account string) ([]byte, error) {
 	if len(body) != recoverLen {
 		return nil, deny(http.StatusNotImplemented, fmt.Sprintf("RecoverAccount: %d-byte body is the 0x649 variant (TFA/RPS), not supported", len(body)))
